@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mohalla · how a campus remakes its neighbourhood</title>
+<meta name="description" content="A playable toy model of studentification in an Indian city: watch PGs, photostat shops and coaching centres take over the lanes around a university, and test what hostels, rent control, zoning and a metro station do.">
+<meta name="theme-color" content="#1b1d24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <span class="logo">Mohalla</span><span class="hi">मोहल्ला</span>
+      <span class="tag">how a campus remakes its neighbourhood</span>
+    </div>
+    <div class="clock">
+      <span id="date">2026 Q1</span>
+      <div class="bar"><div id="progress"></div></div>
+    </div>
+    <div class="controls">
+      <button id="play" class="btn primary" aria-label="Play">▶</button>
+      <button id="stepBtn" class="btn" aria-label="Step one quarter" title="Step one quarter">⏭</button>
+      <button id="speed" class="btn" title="Speed">1×</button>
+      <button id="restart" class="btn" title="New neighbourhood">↺</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="stage">
+      <canvas id="view"></canvas>
+      <div class="lenses" role="tablist" aria-label="Map lens">
+        <button data-lens="street" class="on">Street</button>
+        <button data-lens="use">Land use</button>
+        <button data-lens="rent">Rent</button>
+        <button data-lens="people">Who lives here</button>
+        <button id="night" title="Day / night">☾</button>
+      </div>
+      <div id="legend" class="legend"></div>
+      <div id="ticker" class="ticker" aria-live="polite"></div>
+      <div id="hint" class="hint">Drag to look around · pinch or scroll to zoom · tap any building for its story</div>
+      <article id="plotcard" class="plotcard hidden"></article>
+    </section>
+
+    <aside id="panel">
+      <nav class="tabs">
+        <button data-tab="policy" class="on">Policy</button>
+        <button data-tab="numbers">Numbers</button>
+        <button data-tab="stories">Stories</button>
+        <button data-tab="about">About</button>
+      </nav>
+
+      <div class="tab on" id="tab-policy">
+        <p class="lede">You run the city for 20 years. A university sits on the main road. Every quarter, landlords decide whether a family floor or a student bed pays better. Set the rules, press play, and watch the lanes change.</p>
+        <div class="presets" id="presets"></div>
+        <div id="sliders"></div>
+        <label class="toggle"><input type="checkbox" id="metro"><span><b>Build a metro station</b> on the main road (opens in 2031)</span></label>
+        <label class="toggle"><input type="checkbox" id="coaching" checked><span><b>Coaching economy</b> exam-prep institutes can lease whole buildings</span></label>
+        <p class="note">You can change the rules mid-run. The past stays as it happened.</p>
+      </div>
+
+      <div class="tab" id="tab-numbers">
+        <div class="tiles" id="kpis"></div>
+        <h3>Rent, in 2026 rupees</h3>
+        <canvas class="chart" id="chartRent" height="150"></canvas>
+        <div class="keys"><span class="k k1">PG bed near the gate</span><span class="k k2">a family floor</span></div>
+        <h3>Who the mohalla houses</h3>
+        <canvas class="chart" id="chartPeople" height="150"></canvas>
+        <div class="keys"><span class="k k3">families (% of 2026)</span><span class="k k4">student beds (% of demand met)</span></div>
+        <h3>What the buildings are</h3>
+        <canvas class="chart" id="chartUse" height="130"></canvas>
+        <div class="keys"><span class="k k5">family homes</span><span class="k k6">PGs</span><span class="k k7">coaching</span></div>
+        <h3>What the shop fronts sell</h3>
+        <div id="shops" class="shops"></div>
+        <button class="btn wide" id="csv">Download this run (CSV)</button>
+      </div>
+
+      <div class="tab" id="tab-stories">
+        <p class="lede small">Every change has a building and a family behind it. Tap a line to find the plot.</p>
+        <div class="filters" id="filters"></div>
+        <ol id="feed" class="feed"></ol>
+      </div>
+
+      <div class="tab" id="tab-about">
+        <h2>What this is</h2>
+        <p>Mohalla is a toy model of <b>studentification</b>: what happens to an ordinary neighbourhood when a university's students need beds, photocopies, cheap food and exam coaching on its doorstep. Geographers coined the term in Britain in the early 2000s. In Indian cities the same process wears local clothes: paying-guest houses, photostat shops, Maggi points, tiffin services, and coaching hoardings stacked four floors high.</p>
+        <p>If you have walked through the lanes beside JNU and IIT Delhi, or around Delhi University's North Campus, you will recognise the pattern. This model is not a picture of any of those places. It is a machine for thinking about them.</p>
+        <h2>How the model works</h2>
+        <ul>
+          <li><b>Students.</b> Enrolment grows each year. Whatever share campus hostels can't hold looks for beds in the mohalla.</li>
+          <li><b>Rent.</b> When beds are short, PG rents rise; when they're plentiful, they fall. Family rents rise more slowly, carried up by land values. All rupees are in 2026 prices.</li>
+          <li><b>Landlords.</b> Each quarter, every house compares what its floors earn from families with what they'd earn as student beds. Nearer the gate (or a metro station) the gap is bigger. Owners who live in their houses are slower to convert; old village houses slower still. Zoning slows everyone.</li>
+          <li><b>Families.</b> When a house becomes a PG, tenant families move out and owners often move to a flat further away and live off the rent.</li>
+          <li><b>Shops.</b> Ground floors follow footfall. General stores serving families give way to photostat shops and eateries serving students; at high rents, upmarket cafés arrive.</li>
+          <li><b>Buildings</b> grow upward when rents are high, up to the floor cap you set. Rooms get partitioned when beds run short.</li>
+        </ul>
+        <p class="note">Every number is illustrative. The model is not calibrated to a real place and should not be quoted as evidence. Its use is in the questions it makes you ask: which rule changes who gets to stay?</p>
+        <h2>Things to try</h2>
+        <ul>
+          <li>Run it once with defaults, then again with <b>Hostels first</b>. Watch PGs turn back into family flats.</li>
+          <li>Turn on the <b>metro</b>. Peak rents ease, but the PG frontier jumps to a part of town that was quiet.</li>
+          <li>Try strong <b>rent control</b> on PG beds. What happens to beds, and to family rents next door?</li>
+          <li>Switch the lens to <b>Who lives here</b> and scrub through the years.</li>
+        </ul>
+        <h2>Questions for the field</h2>
+        <ul>
+          <li>When did this house start renting to students, and who decided?</li>
+          <li>Where did the tenant families go, and how far is it now to work and school?</li>
+          <li>What did this shutter sell before it sold photocopies?</li>
+          <li>Who owns the coaching building, and who owned it before?</li>
+        </ul>
+        <h2>Read more</h2>
+        <ul class="refs">
+          <li>Smith, D. P. &amp; Holt, L. (2007). Studentification and 'apprentice' gentrifiers within Britain's provincial towns and cities: extending the meaning of gentrification. <i>Environment and Planning A</i>, 39(1), 142–161. <a href="https://doi.org/10.1068/a38476">doi:10.1068/a38476</a></li>
+          <li>Sage, J., Smith, D. P. &amp; Hubbard, P. (2012). The diverse geographies of studentification: living alongside people not like us. <i>Housing Studies</i>, 27(8), 1057–1078. <a href="https://doi.org/10.1080/02673037.2012.728570">doi:10.1080/02673037.2012.728570</a></li>
+          <li>Nakazawa, T. (2017). Expanding the scope of studentification studies. <i>Geography Compass</i>, 11(1). <a href="https://doi.org/10.1111/gec3.12300">doi:10.1111/gec3.12300</a></li>
+        </ul>
+        <h2>Credits</h2>
+        <p class="small">Built as a surprise, overnight, with Claude. Everything is drawn in code on a canvas: no images, no tracking, no data leaves your device. Fonts: Fraunces and Inter, both under the SIL Open Font License. Names of people and shops are generated at random; any match with a real one is a coincidence.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div id="endcard" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="sheet">
+      <p class="eyebrow">2046 · twenty years later</p>
+      <h2 id="endTitle">The mohalla, after</h2>
+      <div id="endBody"></div>
+      <div class="row">
+        <button class="btn primary" id="again">Same place, new rules</button>
+        <button class="btn" id="fresh">A new neighbourhood</button>
+        <button class="btn" id="share">Copy link to this run</button>
+        <button class="btn" id="closeEnd">Look around</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="js/sim.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
