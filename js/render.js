@@ -100,8 +100,9 @@
       const W = Math.ceil((this.maxX - this.minX) * want), H = Math.ceil((this.maxY - this.minY) * want);
       if (this.cache.width !== W || this.cache.height !== H) { this.cache.width = W; this.cache.height = H; }
       const g = this.cctx;
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, W, H);
       g.setTransform(want, 0, 0, want, -this.minX * want, -this.minY * want);
-      g.clearRect(this.minX, this.minY, this.maxX - this.minX, this.maxY - this.minY);
       this.drawWorld(g);
       this.dirty = false;
     }
@@ -127,8 +128,8 @@
       }
       if (this.night) {
         g.save();
-        g.globalCompositeOperation = 'multiply';
-        g.fillStyle = '#3b4a78';
+        g.globalCompositeOperation = 'source-atop'; // darken only what is drawn, not the empty sky
+        g.fillStyle = 'rgba(14,20,48,.62)';
         g.fillRect(this.minX, this.minY, this.maxX - this.minX, this.maxY - this.minY);
         g.restore();
         g.save(); g.globalCompositeOperation = 'lighter';

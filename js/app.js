@@ -335,7 +335,7 @@
         <div><b>${s.displaced}</b><span>tenant families moved out; ${s.ownersLeft} owner families left too</span></div>
         <div><b>${s.pgFrom} → ${s.pgTo}</b><span>PGs, holding ${s.bedsTo} beds</span></div>
       </div>
-      <p>General stores went from ${k0} to ${kirana}. There are ${xerox} photostat shops, ${s.coaching} coaching buildings${cafes ? ` and ${cafes} upmarket café${cafes > 1 ? 's' : ''}` : ''}. Buildings added ${s.floorsAdded} floors between them.
+      <p>General stores went from ${k0} to ${kirana}. There are ${xerox} photostat shops, ${s.coaching} coaching building${s.coaching === 1 ? '' : 's'}${cafes ? ` and ${cafes} upmarket café${cafes > 1 ? 's' : ''}` : ''}. Buildings added ${s.floorsAdded} floors between them.
       ${s.unmet > 50 ? `Even so, about ${s.unmet} students still can't find a bed here.` : 'Almost every student who wanted a bed here found one.'}</p>
       <p class="note">Try the same neighbourhood with different rules, or tap buildings to read what happened to them.</p>`;
     $('#endcard').classList.remove('hidden');
