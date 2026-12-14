@@ -48,7 +48,7 @@
   // ---------- world + renderer ----------
   const canvas = $('#view');
   const R = new window.MohallaRenderer(canvas);
-  let W, playing = false, speedIdx = 0, acc = 0, lastEventSeen = 0, endShown = false;
+  let W, playing = false, speedIdx = 1, acc = 0, lastEventSeen = 0, endShown = false;
   const SPEEDS = [1, 2, 4, 8];
 
   function newWorld(keepSeed) {
@@ -219,7 +219,7 @@
     }
     for (let yr = 0; yr <= 20; yr += 5) {
       const x = 36 + (w - 44) * yr / 20;
-      g.fillText(String(2026 + yr), x - 12, h - 6);
+      g.fillText(String(2026 + yr), Math.min(w - 30, x - 12), h - 6);
     }
   }
   function line(g, w, h, vals, maxY, col, width) {
@@ -230,11 +230,12 @@
   function drawCharts() {
     const S = W.series;
     { const { g, w, h } = prep($('#chartRent'));
-      const a = S.map(s => s.bedRent), b = S.map(s => s.floorRent / 2);
-      const mx = Math.max(16000, ...a, ...b) * 1.1;
-      axes(g, w, h, mx, v => '₹' + Math.round(v / 1000) + 'k');
+      const a = S.map(s => s.rentIndex), b = S.map(s => s.familyRentIndex);
+      const mx = Math.max(2, ...a, ...b) * 1.1;
+      axes(g, w, h, mx, v => '×' + v.toFixed(1));
+      const y1 = 10 + (h - 30) * (1 - 1 / mx);
+      g.strokeStyle = '#cfc3ad'; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(36, y1); g.lineTo(w - 8, y1); g.stroke(); g.setLineDash([]);
       line(g, w, h, b, mx, '#e0a030'); line(g, w, h, a, mx, '#c2513c');
-      g.fillStyle = '#8a8170'; g.font = '10px Inter, sans-serif'; g.fillText('family floor shown at half scale', w - 160, 20);
     }
     { const { g, w, h } = prep($('#chartPeople'));
       const a = S.map(s => s.familiesShare * 100);
@@ -246,7 +247,7 @@
       const tot = S[0].homes + S[0].pg + S[0].coaching;
       const bw = (w - 44) / (M.QUARTERS + 1);
       g.fillStyle = '#8a8170'; g.font = '10px Inter, sans-serif';
-      for (let yr = 0; yr <= 20; yr += 5) g.fillText(String(2026 + yr), 36 + (w - 44) * yr / 20 - 12, h - 6);
+      for (let yr = 0; yr <= 20; yr += 5) g.fillText(String(2026 + yr), Math.min(w - 30, 36 + (w - 44) * yr / 20 - 12), h - 6);
       S.forEach((s, i) => {
         const x = 36 + i * bw; let y = h - 20; const H = h - 30;
         [[s.homes, '#e7c98e'], [s.pg, '#2f9e8f'], [s.coaching, '#d9534f']].forEach(([v, c]) => {

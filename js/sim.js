@@ -201,7 +201,7 @@
     computeAccess(world);
     world.families0 = countFamilies(world);
     // calibrate: in 2026 the mohalla is just about full
-    world.demandK = 1.04 * stats(world).beds / (world.students * (1 - DEFAULT_POLICY.hostelShare / 100));
+    world.demandK = 1.12 * stats(world).beds / (world.students * (1 - DEFAULT_POLICY.hostelShare / 100));
     recordSeries(world);
     return world;
   }
@@ -309,7 +309,7 @@
         const famIncome = (t.floors - (t.ownerHome ? 1 : 0)) * w.floorRent * (0.8 + 0.3 * a) + (t.ownerHome ? w.floorRent * 0.9 : 0);
         const ratio = pgIncome / Math.max(1, famIncome);
         const sticky = t.ownerHome ? (t.village ? 0.35 : 0.55) : 1;
-        let p = 0.09 * Math.max(0, ratio - 1.1) * a * sticky * (1 - zoning) * (pressure > 1 ? 1 : 0.15);
+        let p = 0.12 * Math.max(0, ratio - 1.08) * a * sticky * (1 - zoning) * (pressure > 1 ? 1 : 0.15);
         if (rng() < p) {
           const out = t.tenants + (t.ownerHome ? 1 : 0);
           const ownerLeft = t.ownerHome;
@@ -336,7 +336,7 @@
         } else if (pressure > 1.25 && t.beds < t.floors * 6 && rng() < 0.03 * a) {
           t.beds += t.floors; // rooms subdivided
           log(w, t, `${t.name} partitions its rooms: ${t.beds} beds in the same building.`, 'squeeze');
-        } else if (pressure < 0.8 && rng() < 0.05 * (1.1 - a)) {
+        } else if (pressure < 0.75 && rng() < 0.03 * (1.1 - a)) {
           // oversupply: back to family rentals
           t.use = 'home'; t.ownerHome = false; t.tenants = t.floors; t.beds = 0;
           log(w, t, `${t.name} can't fill its beds and goes back to renting floors to families.`, 'revert');
@@ -377,7 +377,7 @@
           const k = weighted(rng, [['xerox', 3], ['eatery', 3], ['chai', 1], ['books', P.coaching ? 1.5 : 0.3]]);
           t.ground = k; t.groundName = shopName(k, t.owner, pick);
           log(w, t, `${old} closes after decades. ${t.groundName} takes the shutter.`, 'shop');
-        } else if (t.ground && t.ground !== 'cafe' && t.onRoad && rentIdx > 1.45 && foot > 40 && rng() < 0.012) {
+        } else if (t.ground && t.ground !== 'cafe' && t.onRoad && rentIdx > 1.28 && foot > 38 && rng() < 0.012) {
           const old = t.groundName;
           t.ground = 'cafe'; t.groundName = pick(SHOP_FMT.cafe);
           log(w, t, `${old} is priced out. ${t.groundName} opens, with cold brew at ${fmtINR(160 * rentIdx)}.`, 'cafe');

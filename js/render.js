@@ -249,7 +249,9 @@
       else if (t.use === 'pg') base = PG_PAINT[Math.floor(t.seedR * PG_PAINT.length)];
       else if (t.use === 'coaching') base = '#f2efe6';
       else base = PLASTER[Math.floor(t.seedR * PLASTER.length)];
-      const top = shade(base, 0.92), left = shade(base, 0.82), right = shade(base, 0.68);
+      // PGs get a teal-tinted roof terrace and coaching a red one, so they read in street view too
+      const roof = lensCol ? base : t.use === 'pg' ? mix(base, '#2f9e8f', 0.55) : t.use === 'coaching' ? mix(base, '#d9534f', 0.5) : base;
+      const top = shade(roof, 0.92), left = shade(base, 0.82), right = shade(base, 0.68);
       box(g, cx, cy, s, h, top, left, right);
       // floor lines + windows
       const trim = TRIM[Math.floor(t.seedR * 97) % TRIM.length];
